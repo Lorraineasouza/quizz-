@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz de Gestão da Qualidade</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:    #1a3a5c;
+      --primary-lt: #2563a8;
+      --accent:     #0ea5e9;
+      --accent-dk:  #0284c7;
+      --success:    #16a34a;
+      --warn:       #d97706;
+      --danger:     #dc2626;
+      --bg:         #f0f4f8;
+      --card:       #ffffff;
+      --text:       #1e293b;
+      --text-muted: #64748b;
+      --border:     #cbd5e1;
+      --radius:     12px;
+      --shadow:     0 4px 24px rgba(0,0,0,.10);
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-lt) 100%);
+      color: #fff;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,.18);
+    }
+    header h1 {
+      font-size: clamp(1.3rem, 4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -.3px;
+      line-height: 1.25;
+    }
+    header p {
+      margin-top: 8px;
+      font-size: .95rem;
+      opacity: .85;
+      max-width: 600px;
+      margin-inline: auto;
+    }
+
+    /* ===== MAIN WRAPPER ===== */
+    main {
+      width: 100%;
+      max-width: 760px;
+      padding: 32px 16px 64px;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    #progress-wrap {
+      margin-bottom: 28px;
+    }
+    #progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    #progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--primary-lt) 100%);
+      border-radius: 99px;
+      transition: width var(--transition);
+      width: 0%;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px;
+      animation: fadeSlide var(--transition) both;
+    }
+    @media (max-width: 540px) {
+      .card { padding: 24px 20px; }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== QUESTION SCREEN ===== */
+    .question-number {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-dk);
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: clamp(1.05rem, 3vw, 1.22rem);
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 26px;
+      color: var(--primary);
+    }
+
+    /* Options */
+    .options-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      text-align: left;
+      font-size: .97rem;
+      color: var(--text);
+      transition: border-color .2s, background .2s, transform .15s;
+      line-height: 1.4;
+    }
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: #e0f2fe;
+      transform: translateX(3px);
+    }
+    .option-btn.selected {
+      border-color: var(--primary-lt);
+      background: #dbeafe;
+      font-weight: 600;
+    }
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .option-btn.selected .option-letter {
+      background: var(--primary-lt);
+    }
+
+    /* Nav buttons */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 26px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: .95rem;
+      font-weight: 600;
+      transition: background .2s, transform .15s, opacity .2s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: var(--primary-lt);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--primary-lt); color: var(--primary-lt); }
+    .btn-ghost:disabled { opacity: .35; cursor: not-allowed; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { background: var(--accent-dk); }
+
+    /* ===== INTRO SCREEN ===== */
+    #intro-screen .intro-icon {
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    #intro-screen h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    #intro-screen p {
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 10px;
+      font-size: .97rem;
+    }
+    .intro-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 24px 0 32px;
+    }
+    .intro-feat {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: .88rem;
+      color: var(--primary);
+    }
+    .intro-feat span { display: block; font-size: 1.6rem; margin-bottom: 6px; }
+
+    /* ===== RESULT SCREEN ===== */
+    #result-screen { display: none; }
+    .result-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .result-header .trophy { font-size: 3rem; margin-bottom: 10px; }
+    .result-header h2 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .result-header p { color: var(--text-muted); font-size: .95rem; }
+
+    /* Tool cards */
+    .tool-card {
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      border-left: 5px solid var(--primary-lt);
+      background: #f8fafc;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      animation: fadeSlide .4s both;
+    }
+    .tool-card.main-rec {
+      border-left-color: var(--success);
+      background: #f0fdf4;
+    }
+    .tool-card.alt-rec {
+      border-left-color: var(--accent);
+      background: #f0f9ff;
+    }
+    .tool-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tool-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .badge {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .badge-main { background: #dcfce7; color: #15803d; }
+    .badge-alt  { background: #e0f2fe; color: #0369a1; }
+
+    .tool-desc {
+      font-size: .95rem;
+      color: var(--text);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+    .tool-when {
+      font-size: .88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .tool-when strong { color: var(--primary); }
+
+    .tool-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--primary-lt);
+      background: #dbeafe;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .tool-action:hover { background: #bfdbfe; }
+
+    /* Not-recommended section */
+    .not-rec-section {
+      margin-top: 36px;
+    }
+    .not-rec-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .not-rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .not-rec-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: .88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .not-rec-item .nr-name {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+
+    /* Restart button row */
+    .restart-row {
+      text-align: center;
+      margin-top: 36px;
+    }
+
+    /* ===== LOADING ===== */
+    #loading-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid var(--border);
+      border-top-color: var(--primary-lt);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== HIDDEN ===== */
+    .hidden { display: none !important; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>&#127919; Quiz de Gestão da Qualidade</h1>
+  <p>Descubra as ferramentas mais adequadas para o contexto da sua organização</p>
+</header>
+
+<main>
+
+  <!-- ===== PROGRESS BAR ===== -->
+  <div id="progress-wrap" class="hidden">
+    <div id="progress-label">
+      <span id="progress-text">Pergunta 1 de 7</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div id="progress-track"><div id="progress-bar"></div></div>
+  </div>
+
+  <!-- ===== INTRO SCREEN ===== -->
+  <div id="intro-screen" class="card">
+    <div class="intro-icon">&#128202;</div>
+    <h2>Qual ferramenta de qualidade é ideal para você?</h2>
+    <p>
+      Responda <strong>7 perguntas rápidas</strong> sobre o contexto da sua organização e receba
+      uma recomendação personalizada com as melhores ferramentas de gestão da qualidade para o seu perfil.
+    </p>
+    <div class="intro-features">
+      <div class="intro-feat"><span>&#9201;</span>~3 minutos</div>
+      <div class="intro-feat"><span>&#127775;</span>20 ferramentas avaliadas</div>
+      <div class="intro-feat"><span>&#127919;</span>Top 3 recomendações</div>
+      <div class="intro-feat"><span>&#128196;</span>Orientação prática</div>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="startQuiz()" style="padding:14px 40px;font-size:1rem;">
+        &#9654;&#65039; Iniciar Quiz
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== QUESTION SCREEN ===== -->
+  <div id="question-screen" class="card hidden">
+    <div class="question-number" id="q-number">Pergunta 1 de 7</div>
+    <div class="question-text" id="q-text"></div>
+    <ul class="options-list" id="options-list"></ul>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="btn-back" onclick="goBack()" disabled>&#8592; Voltar</button>
+      <button class="btn btn-primary" id="btn-next" onclick="goNext()" disabled>Próxima &#8594;</button>
+    </div>
+  </div>
+
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loading-screen" class="card">
+    <div class="spinner"></div>
+    <p style="color:var(--text-muted);font-size:.97rem;">Analisando seu perfil e calculando recomendações…</p>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div id="result-screen" class="card hidden">
+    <div class="result-header">
+      <div class="trophy">&#127942;</div>
+      <h2>Suas recomendações personalizadas</h2>
+      <p id="result-subtitle">Com base nas suas respostas, identificamos as ferramentas mais adequadas ao seu contexto.</p>
+    </div>
+
+    <div id="top-tools"></div>
+
+    <div class="not-rec-section">
+      <h3>&#10060; Ferramentas menos indicadas para o seu perfil</h3>
+      <div class="not-rec-list" id="not-rec-list"></div>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn btn-accent" onclick="restartQuiz()" style="padding:13px 36px;font-size:.97rem;">
+        &#8635; Refazer o Quiz
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<footer>Quiz de Gestão da Qualidade &mdash; Ferramenta educacional para gestores</footer>
+
+<script>
+/* ============================================================
+   DATA: QUESTIONS
+   ============================================================ */
+const QUESTIONS = [
+  {
+    id: 1,
+    text: "Qual é o seu objetivo principal neste momento?",
+    dimension: "objetivo",
+    options: [
+      { letter: "A", text: "Diagnosticar e entender as causas de um problema existente", value: "diagnosticar" },
+      { letter: "B", text: "Priorizar problemas ou riscos para decidir onde atuar primeiro", value: "priorizar" },
+      { letter: "C", text: "Planejar e executar ações concretas de melhoria", value: "planejar" },
+      { letter: "D", text: "Monitorar e controlar resultados de processos em andamento", value: "monitorar" },
+      { letter: "E", text: "Organizar o ambiente de trabalho e padronizar processos", value: "organizar" }
+    ]
+  },
+  {
+    id: 2,
+    text: "Como você descreveria a complexidade do problema ou desafio que enfrenta?",
+    dimension: "complexidade",
+    options: [
+      { letter: "A", text: "Simples e pontual — ocorre em um setor, com causa relativamente clara", value: "simples" },
+      { letter: "B", text: "Moderada e recorrente — o problema se repete, mas é gerenciável", value: "moderada" },
+      { letter: "C", text: "Complexa e multissetorial — envolve várias causas e diferentes áreas da organização", value: "complexa" }
+    ]
+  },
+  {
+    id: 3,
+    text: "Qual é o nível de maturidade dos processos da sua organização?",
+    dimension: "maturidade",
+    options: [
+      { letter: "A", text: "Inicial — processos informais, sem padronização ou documentação consistente", value: "inicial" },
+      { letter: "B", text: "Intermediária — alguns processos documentados, mas ainda em desenvolvimento", value: "intermediaria" },
+      { letter: "C", text: "Avançada — processos estruturados, documentados e com indicadores estabelecidos", value: "avancada" }
+    ]
+  },
+  {
+    id: 4,
+    text: "Quais recursos você tem disponíveis para conduzir a melhoria?",
+    dimension: "recursos",
+    options: [
+      { letter: "A", text: "Escassos — pouco tempo, equipe reduzida e orçamento limitado", value: "escassos" },
+      { letter: "B", text: "Moderados — recursos razoáveis, mas com algumas restrições", value: "moderados" },
+      { letter: "C", text: "Abundantes — equipe dedicada, orçamento e tempo disponíveis", value: "abundantes" }
+    ]
+  },
+  {
+    id: 5,
+    text: "Quantas pessoas estão diretamente envolvidas na resolução deste problema?",
+    dimension: "pessoas",
+    options: [
+      { letter: "A", text: "Indivíduo ou pequeno grupo (1 a 3 pessoas)", value: "individuo" },
+      { letter: "B", text: "Equipe de um setor (4 a 15 pessoas)", value: "equipe" },
+      { letter: "C", text: "Múltiplos setores ou toda a organização", value: "multiplos" }
+    ]
+  },
+  {
+    id: 6,
+    text: "Qual é o prazo esperado para a resolução ou implementação da melhoria?",
+    dimension: "prazo",
+    options: [
+      { letter: "A", text: "Urgente — resolução necessária em dias", value: "urgente" },
+      { letter: "B", text: "Curto prazo — implementação em semanas", value: "curto" },
+      { letter: "C", text: "Médio ou longo prazo — projeto de meses", value: "longo" }
+    ]
+  },
+  {
+    id: 7,
+    text: "Qual é a natureza principal do desafio que você enfrenta?",
+    dimension: "natureza",
+    options: [
+      { letter: "A", text: "Qualidade do produto ou serviço com variabilidade mensurável (defeitos, desvios)", value: "qualidade" },
+      { letter: "B", text: "Organização e fluidez do fluxo de trabalho (gargalos, desperdícios)", value: "fluxo" },
+      { letter: "C", text: "Gestão estratégica e alinhamento organizacional (metas, indicadores)", value: "estrategia" },
+      { letter: "D", text: "Análise de dados e mapeamento de processos (entender o que acontece)", value: "dados" }
+    ]
+  }
+];
+
+/* ============================================================
+   DATA: TOOLS DATABASE
+   ============================================================ */
+const TOOLS = {
+  Fluxograma: {
+    name: "Fluxograma",
+    desc: "Representação visual e sequencial das etapas de um processo, utilizando símbolos padronizados para mapear o fluxo de atividades, decisões e responsabilidades.",
+    when: "Use quando precisar visualizar, documentar ou comunicar como um processo funciona, identificar gargalos ou redundâncias e facilitar o treinamento de equipes.",
+    action: "Mapeie o processo atual desenhando cada etapa em ordem. Use ferramentas como Lucidchart, draw.io ou mesmo papel e caneta. Identifique etapas sem valor agregado.",
+    url: "https://pt.wikipedia.org/wiki/Fluxograma"
+  },
+  Ishikawa: {
+    name: "Diagrama de Ishikawa (Espinha de Peixe)",
+    desc: "Ferramenta de análise de causa e efeito que organiza visualmente as possíveis causas de um problema em categorias (como Máquina, Método, Mão de obra, Material, Meio ambiente e Medição).",
+    when: "Use quando precisar investigar as causas raiz de um problema específico de forma estruturada e colaborativa com a equipe.",
+    action: "Defina o problema no 'cabeça do peixe', liste as categorias nas 'espinhas' e brainstorme causas com a equipe. Priorize as causas mais prováveis para investigação.",
+    url: "https://pt.wikipedia.org/wiki/Diagrama_de_Ishikawa"
+  },
+  FolhasVerificacao: {
+    name: "Folhas de Verificação",
+    desc: "Formulários simples e estruturados para coleta sistemática de dados sobre frequência de eventos, defeitos ou ocorrências em um processo.",
+    when: "Use quando precisar coletar dados de forma rápida, padronizada e com baixo custo, especialmente para quantificar a frequência de problemas.",
+    action: "Crie uma tabela com os tipos de ocorrência nas linhas e períodos de tempo nas colunas. Distribua para os operadores e colete dados por pelo menos uma semana.",
+    url: "https://pt.wikipedia.org/wiki/Folha_de_verifica%C3%A7%C3%A3o"
+  },
+  Pareto: {
+    name: "Diagrama de Pareto",
+    desc: "Gráfico de barras que ordena as causas ou problemas por frequência ou impacto, aplicando o princípio 80/20 para identificar os poucos fatores vitais responsáveis pela maioria dos efeitos.",
+    when: "Use quando tiver dados coletados sobre múltiplos problemas ou causas e precisar decidir onde concentrar esforços para obter o maior impacto.",
+    action: "Colete dados de frequência ou impacto de cada problema. Ordene em ordem decrescente, calcule o percentual acumulado e construa o gráfico. Foque nos primeiros 20% das causas.",
+    url: "https://pt.wikipedia.org/wiki/Diagrama_de_Pareto"
+  },
+  Histograma: {
+    name: "Histograma",
+    desc: "Gráfico de barras que representa a distribuição de frequência de dados numéricos, mostrando como os valores se distribuem em intervalos (classes).",
+    when: "Use quando precisar analisar a variabilidade de um processo quantitativo, verificar se a distribuição é normal e identificar padrões ou anomalias nos dados.",
+    action: "Colete pelo menos 50 medições do processo. Defina intervalos de classe, conte as frequências e construa o gráfico. Compare com os limites de especificação.",
+    url: "https://pt.wikipedia.org/wiki/Histograma"
+  },
+  CartasControle: {
+    name: "Cartas de Controle",
+    desc: "Gráficos estatísticos que monitoram o comportamento de um processo ao longo do tempo, distinguindo variações normais (causas comuns) de variações anormais (causas especiais).",
+    when: "Use quando o processo já estiver estabilizado e você precisar monitorar continuamente se ele permanece sob controle estatístico.",
+    action: "Defina a característica a monitorar, colete dados em subgrupos regulares, calcule os limites de controle (UCL/LCL) e plote os pontos. Investigue qualquer ponto fora dos limites.",
+    url: "https://pt.wikipedia.org/wiki/Carta_de_controle"
+  },
+  Dispersao: {
+    name: "Diagrama de Dispersão",
+    desc: "Gráfico que exibe a relação entre duas variáveis numéricas, permitindo identificar correlações positivas, negativas ou ausência de correlação entre elas.",
+    when: "Use quando quiser verificar se existe relação entre duas variáveis (ex.: temperatura e defeitos) antes de estabelecer uma relação de causa e efeito.",
+    action: "Colete pares de dados das duas variáveis. Plote os pontos no gráfico com uma variável em cada eixo. Analise o padrão visual e calcule o coeficiente de correlação.",
+    url: "https://pt.wikipedia.org/wiki/Diagrama_de_dispers%C3%A3o"
+  },
+  SIPOC: {
+    name: "SIPOC",
+    desc: "Mapa de alto nível que identifica Fornecedores (Suppliers), Entradas (Inputs), Processo (Process), Saídas (Outputs) e Clientes (Customers) de um processo.",
+    when: "Use no início de projetos de melhoria para obter uma visão macro do processo, alinhar a equipe e definir o escopo antes de detalhar o mapeamento.",
+    action: "Reúna a equipe e preencha as 5 colunas do SIPOC em uma sessão de 1 a 2 horas. Comece pelo processo central, depois identifique saídas, clientes, entradas e fornecedores.",
+    url: "https://pt.wikipedia.org/wiki/SIPOC"
+  },
+  Kanban: {
+    name: "Kanban",
+    desc: "Sistema visual de gestão do fluxo de trabalho que utiliza cartões e colunas (ex.: A Fazer, Em Andamento, Concluído) para controlar o trabalho em progresso e identificar gargalos.",
+    when: "Use quando precisar visualizar e gerenciar o fluxo de tarefas de uma equipe, limitar o trabalho em progresso e aumentar a previsibilidade das entregas.",
+    action: "Crie um quadro físico ou digital com colunas representando os estados do trabalho. Limite o WIP (Work in Progress) por coluna. Realize reuniões diárias rápidas para revisar o quadro.",
+    url: "https://pt.wikipedia.org/wiki/Kanban"
+  },
+  "5S": {
+    name: "Metodologia 5S",
+    desc: "Programa de organização do ambiente de trabalho baseado em cinco princípios japoneses: Seiri (Utilização), Seiton (Organização), Seiso (Limpeza), Seiketsu (Padronização) e Shitsuke (Disciplina).",
+    when: "Use como ponto de partida para qualquer programa de melhoria, especialmente em organizações com baixa maturidade, para criar uma base de organização e disciplina.",
+    action: "Realize um evento de implantação com a equipe. Fotografe o estado atual, execute cada 'S' em sequência, crie padrões visuais e estabeleça auditorias periódicas.",
+    url: "https://pt.wikipedia.org/wiki/5S"
+  },
+  MatrizRisco: {
+    name: "Matriz de Risco",
+    desc: "Ferramenta de avaliação e priorização de riscos que cruza a probabilidade de ocorrência com o impacto potencial, classificando os riscos em zonas de criticidade.",
+    when: "Use quando precisar identificar, avaliar e priorizar riscos em projetos, processos ou decisões estratégicas, definindo planos de resposta adequados.",
+    action: "Liste todos os riscos identificados. Para cada um, estime a probabilidade (1-5) e o impacto (1-5). Multiplique para obter o score e posicione na matriz. Priorize os riscos críticos.",
+    url: "https://pt.wikipedia.org/wiki/Matriz_de_risco"
+  },
+  PFMEA: {
+    name: "PFMEA (Análise de Modos e Efeitos de Falha do Processo)",
+    desc: "Metodologia sistemática e preventiva que identifica potenciais modos de falha em um processo, avalia seus efeitos e causas, e prioriza ações de controle pelo índice RPN (Risco × Ocorrência × Detecção).",
+    when: "Use em processos críticos onde falhas podem ter alto impacto na qualidade, segurança ou custo, especialmente em indústrias manufatureiras e de serviços complexos.",
+    action: "Monte uma equipe multidisciplinar. Liste cada etapa do processo, identifique modos de falha, efeitos e causas. Calcule o RPN e desenvolva planos de ação para os maiores índices.",
+    url: "https://pt.wikipedia.org/wiki/An%C3%A1lise_dos_modos_de_falha_e_seus_efeitos"
+  },
+  "5Porques": {
+    name: "5 Porquês",
+    desc: "Técnica de análise de causa raiz que consiste em perguntar 'Por quê?' repetidamente (geralmente 5 vezes) até chegar à causa fundamental de um problema.",
+    when: "Use para problemas simples a moderados quando precisar de uma análise rápida de causa raiz sem necessidade de dados estatísticos complexos.",
+    action: "Defina claramente o problema. Pergunte 'Por que isso aconteceu?' e registre a resposta. Repita o processo para cada resposta até identificar a causa raiz. Defina ação corretiva.",
+    url: "https://pt.wikipedia.org/wiki/5_Porqu%C3%AAs"
+  },
+  "5W2H": {
+    name: "5W2H",
+    desc: "Plano de ação estruturado que responde a sete perguntas: What (O quê), Why (Por quê), Where (Onde), When (Quando), Who (Quem), How (Como) e How much (Quanto custa).",
+    when: "Use para transformar decisões em planos de ação claros e executáveis, garantindo que todas as dimensões de uma ação estejam definidas antes da execução.",
+    action: "Para cada ação identificada, preencha as 7 colunas do 5W2H. Distribua responsabilidades, defina prazos e custos. Use como documento de acompanhamento das ações.",
+    url: "https://pt.wikipedia.org/wiki/5W2H"
+  },
+  MASP: {
+    name: "MASP (Método de Análise e Solução de Problemas)",
+    desc: "Metodologia estruturada em 8 etapas para resolver problemas de forma sistemática: Identificação, Observação, Análise, Plano de Ação, Execução, Verificação, Padronização e Conclusão.",
+    when: "Use para problemas crônicos e recorrentes que exigem uma abordagem rigorosa e documentada, combinando múltiplas ferramentas de qualidade em um ciclo completo.",
+    action: "Siga as 8 etapas em ordem. Utilize o Diagrama de Ishikawa na etapa de análise, o 5W2H no plano de ação e as Cartas de Controle na verificação. Documente cada etapa.",
+    url: "https://pt.wikipedia.org/wiki/MASP"
+  },
+  SixSigma: {
+    name: "Six Sigma — DMAIC",
+    desc: "Metodologia de melhoria de processos baseada em dados que segue o ciclo DMAIC: Definir, Medir, Analisar, Melhorar e Controlar. Visa reduzir defeitos a menos de 3,4 por milhão de oportunidades.",
+    when: "Use em organizações com maturidade avançada para resolver problemas complexos de qualidade com impacto financeiro significativo, utilizando análise estatística avançada.",
+    action: "Inicie com um Project Charter (fase Definir). Certifique-se de ter um Black Belt ou Green Belt disponível. Planeje um projeto de 4 a 6 meses com suporte da liderança.",
+    url: "https://pt.wikipedia.org/wiki/Seis_Sigma"
+  },
+  PDCA: {
+    name: "PDCA (Plan-Do-Check-Act)",
+    desc: "Ciclo de melhoria contínua em quatro fases: Planejar (definir objetivos e métodos), Executar (implementar o plano), Verificar (monitorar resultados) e Agir (padronizar ou corrigir).",
+    when: "Use como estrutura universal de melhoria contínua para qualquer tipo de problema ou oportunidade de melhoria, em qualquer nível de maturidade organizacional.",
+    action: "Defina claramente o problema e a meta na fase Plan. Execute em pequena escala primeiro (piloto). Meça os resultados na fase Check e padronize o que funcionou na fase Act.",
+    url: "https://pt.wikipedia.org/wiki/PDCA"
+  },
+  KaizenA3: {
+    name: "Kaizen A3",
+    desc: "Relatório de melhoria estruturado em uma única folha A3 que documenta de forma visual o ciclo completo de resolução de problemas: situação atual, análise de causa raiz, contramedidas e resultados.",
+    when: "Use para comunicar e gerenciar projetos de melhoria de forma visual e concisa, facilitando o alinhamento entre equipes e a revisão pela liderança.",
+    action: "Preencha o A3 em colaboração com a equipe. Mantenha-o visível no local de trabalho. Revise semanalmente o progresso. O documento deve conter mais gráficos e diagramas do que texto.",
+    url: "https://pt.wikipedia.org/wiki/Kaizen"
+  },
+  MatrizGUT: {
+    name: "Matriz GUT",
+    desc: "Ferramenta de priorização que avalia problemas ou ações com base em três critérios: Gravidade (impacto se não resolvido), Urgência (tempo disponível) e Tendência (evolução sem intervenção).",
+    when: "Use quando tiver múltiplos problemas ou ações para priorizar e precisar de um critério objetivo e rápido para decidir por onde começar.",
+    action: "Liste todos os problemas. Para cada um, atribua notas de 1 a 5 para G, U e T. Multiplique as três notas (GxUxT). Ordene do maior para o menor score e comece pelo topo.",
+    url: "https://pt.wikipedia.org/wiki/Matriz_GUT"
+  },
+  BSC: {
+    name: "Balanced Scorecard (BSC)",
+    desc: "Sistema de gestão estratégica que traduz a visão e estratégia organizacional em objetivos e indicadores balanceados em quatro perspectivas: Financeira, Clientes, Processos Internos e Aprendizado.",
+    when: "Use em organizações com maturidade avançada para alinhar as iniciativas de melhoria à estratégia corporativa e criar um sistema integrado de medição de desempenho.",
+    action: "Defina a estratégia com a alta liderança. Construa o mapa estratégico com as 4 perspectivas. Defina no máximo 25 indicadores (KPIs). Implemente revisões mensais ou trimestrais.",
+    url: "https://pt.wikipedia.org/wiki/Balanced_scorecard"
+  }
+};
+
+/* ============================================================
+   SCORING MATRIX
+   Each entry: [toolKey, score]
+   Positive = boost, Negative = penalty
+   ============================================================ */
+const SCORING = {
+  objetivo: {
+    diagnosticar: [
+      ["Ishikawa",2],["5Porques",2],["MASP",2],["Pareto",2],["FolhasVerificacao",2],
+      ["BSC",-1],["Kanban",-1]
+    ],
+    priorizar: [
+      ["Pareto",2],["MatrizGUT",2],["MatrizRisco",2],["PFMEA",2],
+      ["5Porques",-1]
+    ],
+    planejar: [
+      ["5W2H",2],["PDCA",2],["KaizenA3",2],["MASP",2],
+      ["CartasControle",-1]
+    ],
+    monitorar: [
+      ["CartasControle",2],["Histograma",2],["Dispersao",2],["BSC",2],
+      ["5S",-1]
+    ],
+    organizar: [
+      ["5S",2],["Kanban",2],["Fluxograma",2],["SIPOC",2],
+      ["SixSigma",-1],["PFMEA",-1]
+    ]
+  },
+  complexidade: {
+    simples: [
+      ["5Porques",2],["5W2H",2],["FolhasVerificacao",2],["Ishikawa",2],
+      ["SixSigma",-2],["BSC",-2],["PFMEA",-2]
+    ],
+    moderada: [
+      ["PDCA",2],["MASP",2],["KaizenA3",2],["Pareto",2],["MatrizGUT",2],
+      ["SixSigma",-1]
+    ],
+    complexa: [
+      ["SixSigma",2],["PFMEA",2],["SIPOC",2],["MatrizRisco",2],["BSC",2],
+      ["5Porques",-1]
+    ]
+  },
+  maturidade: {
+    inicial: [
+      ["5S",2],["5Porques",2],["FolhasVerificacao",2],["Fluxograma",2],["Kanban",2],
+      ["SixSigma",-3],["BSC",-3],["PFMEA",-2],["CartasControle",-2]
+    ],
+    intermediaria: [
+      ["PDCA",2],["MASP",2],["KaizenA3",2],["Pareto",2],["MatrizGUT",2],
+      ["SixSigma",-2],["BSC",-2]
+    ],
+    avancada: [
+      ["SixSigma",3],["BSC",3],["PFMEA",2],["CartasControle",2],["Dispersao",2],["Histograma",2]
+    ]
+  },
+  recursos: {
+    escassos: [
+      ["5Porques",2],["5W2H",2],["FolhasVerificacao",2],["Kanban",2],["5S",2],
+      ["SixSigma",-3],["BSC",-2],["PFMEA",-2]
+    ],
+    moderados: [
+      ["PDCA",2],["MASP",2],["KaizenA3",2],["MatrizGUT",2],["Pareto",2],
+      ["SixSigma",-1]
+    ],
+    abundantes: [
+      ["SixSigma",3],["BSC",2],["PFMEA",2],["CartasControle",2],["SIPOC",2]
+    ]
+  },
+  pessoas: {
+    individuo: [
+      ["5Porques",1],["5W2H",1],["FolhasVerificacao",1],
+      ["SixSigma",-1],["BSC",-1],["SIPOC",-1]
+    ],
+    equipe: [
+      ["PDCA",1],["KaizenA3",1],["MASP",1],["Kanban",1],["MatrizGUT",1],
+      ["BSC",-1]
+    ],
+    multiplos: [
+      ["SixSigma",1],["BSC",1],["SIPOC",1],["PFMEA",1],["MatrizRisco",1],
+      ["5Porques",-1]
+    ]
+  },
+  prazo: {
+    urgente: [
+      ["5Porques",2],["5W2H",2],["Kanban",2],["MatrizGUT",2],
+      ["SixSigma",-2],["BSC",-2]
+    ],
+    curto: [
+      ["PDCA",2],["KaizenA3",2],["MASP",2],["Pareto",2],["FolhasVerificacao",2],
+      ["SixSigma",-1]
+    ],
+    longo: [
+      ["SixSigma",2],["BSC",2],["PFMEA",2],["CartasControle",2],["SIPOC",2],
+      ["5Porques",-1]
+    ]
+  },
+  natureza: {
+    qualidade: [
+      ["SixSigma",2],["CartasControle",2],["Histograma",2],["Dispersao",2],["PFMEA",2],
+      ["5S",-1],["Kanban",-1]
+    ],
+    fluxo: [
+      ["Kanban",2],["SIPOC",2],["Fluxograma",2],["5S",2],["KaizenA3",2],
+      ["SixSigma",-1],["BSC",-1]
+    ],
+    estrategia: [
+      ["BSC",2],["MatrizRisco",2],["PFMEA",2],["MatrizGUT",2],
+      ["5Porques",-1],["FolhasVerificacao",-1]
+    ],
+    dados: [
+      ["Pareto",2],["Fluxograma",2],["SIPOC",2],["FolhasVerificacao",2],["Histograma",2],
+      ["KaizenA3",-1]
+    ]
+  }
+};
+
+/* ============================================================
+   NOT-RECOMMENDED REASONS (context-aware)
+   ============================================================ */
+function getNotRecReason(toolKey, answers) {
+  const mat = answers.maturidade;
+  const rec = answers.recursos;
+  const pra = answers.prazo;
+  const com = answers.complexidade;
+
+  const reasons = {
+    Fluxograma: "Ferramenta de mapeamento; útil para visualizar processos, mas não resolve diretamente o problema identificado no seu perfil.",
+    Ishikawa: "Excelente para diagnóstico de causas, mas seu objetivo principal não é a análise causal neste momento.",
+    FolhasVerificacao: "Ferramenta de coleta de dados básica; seu contexto requer uma abordagem mais analítica ou estratégica.",
+    Pareto: "Útil para priorização por dados, mas seu perfil indica necessidade de ação imediata ou abordagem diferente.",
+    Histograma: "Requer dados quantitativos suficientes e processo estável; não se encaixa no seu objetivo atual.",
+    CartasControle: "Exige processo estabilizado e maturidade estatística; seu contexto ainda não atende esses requisitos.",
+    Dispersao: "Análise de correlação entre variáveis; seu desafio atual não requer esse tipo de investigação.",
+    SIPOC: "Mapeamento de alto nível; adequado para início de projetos complexos, mas não é a prioridade no seu contexto.",
+    Kanban: "Gestão visual de fluxo; seu desafio principal não é a organização do fluxo de trabalho.",
+    "5S": "Programa de organização do ambiente; seu contexto requer ferramentas de análise ou planejamento mais sofisticadas.",
+    MatrizRisco: "Avaliação de riscos; seu foco atual é diferente da gestão preventiva de riscos.",
+    PFMEA: (mat === "inicial" || mat === "intermediaria") ? "Requer alta maturidade de processos e equipe técnica especializada, o que não corresponde ao perfil da sua organização." : "Análise preventiva de falhas; seu objetivo atual não é a prevenção de falhas em processos críticos.",
+    "5Porques": (com === "complexa") ? "Eficaz para problemas simples, mas pode ser insuficiente para a complexidade multissetorial do seu desafio." : "Análise de causa raiz simples; seu contexto requer uma abordagem mais estruturada.",
+    "5W2H": "Plano de ação básico; seu contexto exige ferramentas de análise ou monitoramento mais robustas.",
+    MASP: "Metodologia completa de 8 etapas; seu contexto atual favorece uma abordagem mais ágil ou estratégica.",
+    SixSigma: (mat === "inicial" || mat === "intermediaria" || rec === "escassos") ? "Exige alta maturidade organizacional, equipe treinada (Black/Green Belt) e recursos significativos — condições não presentes no seu perfil atual." : "Metodologia de alta complexidade; seu desafio atual não justifica o investimento necessário.",
+    PDCA: "Ciclo de melhoria contínua; embora versátil, seu contexto específico favorece ferramentas mais direcionadas.",
+    KaizenA3: "Relatório de melhoria visual; seu contexto requer ferramentas de análise ou monitoramento mais específicas.",
+    MatrizGUT: "Priorização de problemas; você já tem clareza sobre o problema prioritário, tornando esta ferramenta menos necessária.",
+    BSC: (mat === "inicial" || mat === "intermediaria") ? "Requer maturidade organizacional avançada e alinhamento estratégico de liderança — condições ainda não estabelecidas no seu contexto." : "Gestão estratégica de alto nível; seu desafio atual é operacional e não estratégico."
+  };
+
+  return reasons[toolKey] || "Não se adequa ao perfil identificado nas suas respostas.";
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentQ = 0;
+let answers = {}; // { dimension: value }
+let scores = {};  // { toolKey: number }
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function startQuiz() {
+  currentQ = 0;
+  answers = {};
+  scores = {};
+  Object.keys(TOOLS).forEach(k => scores[k] = 0);
+
+  document.getElementById("intro-screen").classList.add("hidden");
+  document.getElementById("progress-wrap").classList.remove("hidden");
+  document.getElementById("question-screen").classList.remove("hidden");
+  renderQuestion();
+}
+
+function restartQuiz() {
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("intro-screen").classList.remove("hidden");
+  document.getElementById("progress-wrap").classList.add("hidden");
+}
+
+/* ============================================================
+   RENDER QUESTION
+   ============================================================ */
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+
+  // Progress
+  const pct = Math.round((currentQ / total) * 100);
+  document.getElementById("progress-bar").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `Pergunta ${currentQ + 1} de ${total}`;
+  document.getElementById("progress-pct").textContent = pct + "%";
+
+  // Question
+  document.getElementById("q-number").textContent = `Pergunta ${currentQ + 1} de ${total}`;
+  document.getElementById("q-text").textContent = q.text;
+
+  // Options
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  const savedAnswer = answers[q.dimension];
+
+  q.options.forEach(opt => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.className = "option-btn" + (savedAnswer === opt.value ? " selected" : "");
+    btn.innerHTML = `<span class="option-letter">${opt.letter}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(q.dimension, opt.value, btn);
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  // Nav buttons
+  document.getElementById("btn-back").disabled = currentQ === 0;
+  document.getElementById("btn-next").disabled = !savedAnswer;
+
+  // Re-trigger animation
+  const card = document.getElementById("question-screen");
+  card.style.animation = "none";
+  card.offsetHeight; // reflow
+  card.style.animation = "";
+}
+
+function selectOption(dimension, value, btn) {
+  // Deselect all
+  document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  answers[dimension] = value;
+  document.getElementById("btn-next").disabled = false;
+}
+
+function goNext() {
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showLoading();
+  }
+}
+
+function goBack() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+  }
+}
+
+/* ============================================================
+   LOADING → RESULTS
+   ============================================================ */
+function showLoading() {
+  document.getElementById("question-screen").classList.add("hidden");
+  document.getElementById("progress-wrap").classList.add("hidden");
+  document.getElementById("loading-screen").style.display = "block";
+
+  setTimeout(() => {
+    document.getElementById("loading-screen").style.display = "none";
+    computeAndShowResults();
+  }, 1400);
+}
+
+/* ============================================================
+   COMPUTE SCORES
+   ============================================================ */
+function computeAndShowResults() {
+  // Reset scores
+  Object.keys(TOOLS).forEach(k => scores[k] = 0);
+
+  // Apply scoring for each answered dimension
+  Object.entries(answers).forEach(([dimension, value]) => {
+    const rules = SCORING[dimension]?.[value] || [];
+    rules.forEach(([toolKey, pts]) => {
+      if (scores[toolKey] !== undefined) scores[toolKey] += pts;
+    });
+  });
+
+  // Sort by score descending
+  const sorted = Object.entries(scores)
+    .sort((a, b) => b[1] - a[1]);
+
+  const top3 = sorted.slice(0, 3).map(([k]) => k);
+  const rest = sorted.slice(3).map(([k]) => k);
+
+  renderResults(top3, rest);
+}
+
+/* ============================================================
+   RENDER RESULTS
+   ============================================================ */
+function renderResults(top3, rest) {
+  // Top tools
+  const topDiv = document.getElementById("top-tools");
+  topDiv.innerHTML = "";
+
+  top3.forEach((key, idx) => {
+    const tool = TOOLS[key];
+    const isMain = idx === 0;
+    const card = document.createElement("div");
+    card.className = `tool-card ${isMain ? "main-rec" : "alt-rec"}`;
+    card.style.animationDelay = (idx * 0.12) + "s";
+
+    card.innerHTML = `
+      <div class="tool-card-header">
+        <span class="tool-name">${tool.name}</span>
+        <span class="badge ${isMain ? "badge-main" : "badge-alt"}">
+          ${isMain ? "&#11088; Recomendação Principal" : "&#128309; Alternativa Complementar"}
+        </span>
+      </div>
+      <p class="tool-desc">${tool.desc}</p>
+      <p class="tool-when"><strong>Quando usar:</strong> ${tool.when}</p>
+      <p class="tool-desc" style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px;">
+        <strong style="color:var(--primary)">Próximo passo:</strong> ${tool.action}
+      </p>
+      <a class="tool-action" href="${tool.url}" target="_blank" rel="noopener">
+        &#128279; Saiba mais sobre ${tool.name}
+      </a>
+    `;
+    topDiv.appendChild(card);
+  });
+
+  // Not recommended
+  const nrDiv = document.getElementById("not-rec-list");
+  nrDiv.innerHTML = "";
+
+  rest.forEach(key => {
+    const tool = TOOLS[key];
+    const item = document.createElement("div");
+    item.className = "not-rec-item";
+    item.innerHTML = `
+      <span class="nr-name">${tool.name}</span>
+      <span>${getNotRecReason(key, answers)}</span>
+    `;
+    nrDiv.appendChild(item);
+  });
+
+  // Show result screen
+  document.getElementById("result-screen").classList.remove("hidden");
+  document.getElementById("result-screen").style.display = "block";
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
